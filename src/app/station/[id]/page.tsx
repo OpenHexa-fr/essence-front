@@ -5,11 +5,12 @@ import { PriceTable } from "@/components/PriceTable";
 import { getStationById } from "@/lib/api";
 
 interface StationPageProps {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
 export default async function StationPage({ params }: StationPageProps) {
-  const station = await getStationById(params.id);
+  const { id } = await params;
+  const station = await getStationById(id);
 
   if (station === null) {
     notFound();

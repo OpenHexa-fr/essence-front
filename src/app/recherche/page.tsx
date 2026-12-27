@@ -15,14 +15,14 @@ const RADIUS_FALLBACKS_KM = [10, 20, 50, 100];
 const MAX_STATIONS = 200;
 
 interface RecherchePageProps {
-  searchParams: {
+  searchParams: Promise<{
     lat?: string;
     lon?: string;
     carburant?: string;
     radius_km?: string;
     tri?: string;
     prix_max?: string;
-  };
+  }>;
 }
 
 /**
@@ -120,7 +120,8 @@ async function searchWithRadiusFallback(
   return { results, effectiveRadiusKm };
 }
 
-async function ResultsLoader({ searchParams }: RecherchePageProps) {
+async function ResultsLoader(props: RecherchePageProps) {
+  const searchParams = await props.searchParams;
   const lat = searchParams.lat ? Number(searchParams.lat) : undefined;
   const lon = searchParams.lon ? Number(searchParams.lon) : undefined;
   const carburant = resolveCarburant(searchParams.carburant);
