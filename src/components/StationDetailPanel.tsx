@@ -1,6 +1,6 @@
 import type { Station } from "@/lib/api";
 import { labelForCarburant } from "@/lib/fuels";
-import { hasValidLocation } from "@/lib/geo";
+import { directionsUrl, hasValidLocation } from "@/lib/geo";
 import { scoreTier, type ScoreResult } from "@/lib/score";
 
 interface StationDetailPanelProps {
@@ -10,10 +10,6 @@ interface StationDetailPanelProps {
   distanceKm?: number | null;
   score: ScoreResult | null;
   onClose: () => void;
-}
-
-function directionsUrl(lat: number, lon: number): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;
 }
 
 /** Panneau flottant affiché au clic sur un marqueur de la carte (pas une popup Leaflet classique). */

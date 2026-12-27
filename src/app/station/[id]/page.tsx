@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Map } from "@/components/Map";
 import { PriceTable } from "@/components/PriceTable";
 import { getStationById } from "@/lib/api";
+import { directionsUrl } from "@/lib/geo";
 
 interface StationPageProps {
   params: Promise<{ id: string }>;
@@ -27,18 +28,16 @@ export default async function StationPage({ params }: StationPageProps) {
       ]
     : [];
 
-  const directionsUrl = station.location
-    ? `https://www.google.com/maps/dir/?api=1&destination=${station.location.lat},${station.location.lon}`
-    : null;
+  const itineraire = station.location ? directionsUrl(station.location.lat, station.location.lon) : null;
 
   return (
     <div className="detail">
       <div className="detail__sticky-header">
         <h1>{station.nom ?? station.adresse ?? "Station"}</h1>
-        {directionsUrl && (
+        {itineraire && (
           <a
             className="result-item__cta"
-            href={directionsUrl}
+            href={itineraire}
             target="_blank"
             rel="noopener noreferrer"
           >

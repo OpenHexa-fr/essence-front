@@ -35,7 +35,6 @@ export interface StationSearchParams {
   tri?: StationSort;
   /** Ignoré côté API sans `carburant` (pas de plafond de prix sans savoir lequel). */
   prix_max?: number;
-  search_after?: string[];
   size?: number;
 }
 

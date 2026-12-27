@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import type { Station } from "@/lib/api";
 import { labelForCarburant } from "@/lib/fuels";
-import { hasValidLocation } from "@/lib/geo";
+import { directionsUrl, hasValidLocation } from "@/lib/geo";
 import { scoreTier, type ScoreResult } from "@/lib/score";
 
 interface StationCardProps {
@@ -29,10 +29,6 @@ const BREAKDOWN_LABELS: { key: "price" | "distance" | "freshness"; label: string
   { key: "distance", label: "Distance" },
   { key: "freshness", label: "Fraîcheur" },
 ];
-
-function directionsUrl(lat: number, lon: number): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}`;
-}
 
 export function StationCard({
   station,
