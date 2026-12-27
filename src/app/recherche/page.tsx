@@ -10,6 +10,10 @@ import { ALL_FUELS_PARAM, DEFAULT_CARBURANT_PARAM, DEFAULT_RADIUS_KM, isCarburan
 // mieux vaut élargir automatiquement que d'afficher "0 station" sans recours.
 const RADIUS_FALLBACKS_KM = [10, 20, 50, 100];
 
+// shortcut: score et badges ne portent que sur les 200 stations les moins chères
+// du rayon ; au-delà, faire calculer le score par l'API.
+const MAX_STATIONS = 200;
+
 interface RecherchePageProps {
   searchParams: {
     lat?: string;
@@ -93,7 +97,7 @@ async function searchWithRadiusFallback(
     radius_km: effectiveRadiusKm,
     tri,
     prix_max: prixMax,
-    size: 20,
+    size: MAX_STATIONS,
   });
 
   if (results.total === 0 && lat !== undefined && lon !== undefined) {
@@ -107,7 +111,7 @@ async function searchWithRadiusFallback(
         radius_km: effectiveRadiusKm,
         tri,
         prix_max: prixMax,
-        size: 20,
+        size: MAX_STATIONS,
       });
       if (results.total > 0) break;
     }

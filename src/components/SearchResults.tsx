@@ -11,7 +11,7 @@ import { StationDetailPanel } from "@/components/StationDetailPanel";
 import { formatTotal, type Station, type StationSort } from "@/lib/api";
 import { distanceKm, hasValidLocation } from "@/lib/geo";
 import { priceForCarburant } from "@/lib/fuels";
-import { computeScore, labelTopStations } from "@/lib/score";
+import { computeScore, labelBestStations } from "@/lib/score";
 import { formatRelativeFreshness, mostRecent } from "@/lib/time";
 
 interface SearchResultsProps {
@@ -62,28 +62,33 @@ export function SearchResults({
     const prices = items.map((station) => priceForCarburant(station, carburant));
     const minPrice = prices.some((p) => p != null) ? Math.min(...prices.filter((p): p is number => p != null)) : null;
 
-    return items.map((station, index) => {
+    const scored = items.map((station, index) => {
       const price = prices[index];
       const distance = distances.get(station.station_id) ?? null;
       const score = computeScore(price, minPrice, distance, radiusKm, station.mise_a_jour);
       return { station, price, distance, score };
     });
-  }, [items, carburant, distances, radiusKm]);
+    // L'API ne sait pas trier sur le score, calculé ici : elle rend les stations
+    // par prix, et on les reclasse.
+    if (tri === "score") scored.sort((a, b) => (b.score?.score ?? -1) - (a.score?.score ?? -1));
+    return scored;
+  }, [items, carburant, distances, radiusKm, tri]);
 
-  // Les 3 premières places (avec étiquette) forment "Top 3", le reste "Autres"
-  // — façon comparateur de prix, indépendamment du tri courant.
+  // Les 3 premières places forment "Top 3", le reste "Autres" — façon
+  // comparateur de prix, indépendamment du tri courant.
   const topCount = Math.min(3, priced.length);
 
   const badges = useMemo(
     () =>
-      labelTopStations(
-        priced.map(({ station, score }) => ({
+      labelBestStations(
+        priced.map(({ station, price, distance }) => ({
           stationId: station.station_id,
-          breakdown: score?.breakdown ?? null,
+          price,
+          distanceKm: distance,
+          updatedAt: station.mise_a_jour,
         })),
-        topCount,
       ),
-    [priced, topCount],
+    [priced],
   );
 
   const markers = priced

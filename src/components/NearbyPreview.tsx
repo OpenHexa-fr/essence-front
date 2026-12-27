@@ -76,7 +76,11 @@ export function NearbyPreview() {
 
   return (
     <>
-      <p className="hero__preview-title">Stations près de chez vous</p>
+      <p className="hero__preview-title">
+        {items.some((item) => item.distanceKm !== null)
+          ? "Stations les moins chères près de chez vous"
+          : "Stations les moins chères en France"}
+      </p>
       <div className="hero__preview">
         {items.map((item) => (
           <Link

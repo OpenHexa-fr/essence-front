@@ -89,38 +89,30 @@ export function computeScore(
 
 export interface ScoredStation {
   stationId: string;
-  breakdown: ScoreBreakdown | null;
+  price: number | null;
+  distanceKm: number | null;
+  updatedAt: string | null;
 }
 
-const LABEL_BY_CRITERION: Record<"price" | "distance" | "freshness", string> = {
-  price: "Meilleur prix",
-  distance: "Le plus proche",
-  freshness: "Données fraîches",
-};
-
 /**
- * Étiquette qualitative pour chacune des `topCount` premières stations (dans
- * l'ordre de tri courant — c'est la section "Top N" de la liste) : le critère
- * qui domine pour CETTE station, en évitant les doublons entre elles. Porté
- * de la logique d'étiquetage de pump-price.draclest.ovh (par facteur dominant
- * du top 3, pas un simple argmin global).
+ * Une étiquette par critère, donnée à la station qui le remporte réellement
+ * parmi tous les résultats (la première en cas d'égalité). Une station qui
+ * remporte plusieurs critères garde le premier : prix, puis distance.
  */
-export function labelTopStations(items: ScoredStation[], topCount = 3): Map<string, string> {
-  const top = items.slice(0, topCount).filter((item) => item.breakdown != null);
+export function labelBestStations(items: ScoredStation[]): Map<string, string> {
+  const criteres: Array<[string, (item: ScoredStation) => number | null]> = [
+    ["Meilleur prix", (item) => item.price],
+    ["Le plus proche", (item) => item.distanceKm],
+    ["Données fraîches", (item) => (item.updatedAt ? -Date.parse(item.updatedAt) : null)],
+  ];
   const labels = new Map<string, string>();
-  const used = new Set<string>();
-
-  for (const item of top) {
-    const breakdown = item.breakdown as ScoreBreakdown;
-    const ranked = (["price", "distance", "freshness"] as const)
-      .slice()
-      .sort((a, b) => breakdown[b] - breakdown[a]);
-    const label =
-      ranked.map((key) => LABEL_BY_CRITERION[key]).find((candidate) => !used.has(candidate)) ??
-      "Meilleur compromis";
-    labels.set(item.stationId, label);
-    used.add(label);
+  for (const [label, valeur] of criteres) {
+    let meilleur: ScoredStation | null = null;
+    for (const item of items) {
+      const v = valeur(item);
+      if (v != null && (meilleur === null || v < valeur(meilleur)!)) meilleur = item;
+    }
+    if (meilleur && !labels.has(meilleur.stationId)) labels.set(meilleur.stationId, label);
   }
-
   return labels;
 }
