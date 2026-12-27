@@ -11,10 +11,9 @@ FROM node:24-alpine AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# NEXT_PUBLIC_* est inliné par Next.js au moment du build, pas au runtime :
-# doit donc être fourni en build arg (ex: http://essence-back:8001 dans docker-compose).
-ARG NEXT_PUBLIC_API_URL=http://localhost:8001
-ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+# Adresse du backend, figée au build dans le relais `/api` (voir next.config.js).
+ARG INTERNAL_API_URL=http://essence-back:8001
+ENV INTERNAL_API_URL=$INTERNAL_API_URL
 RUN npm run build
 
 FROM node:24-alpine AS runner
